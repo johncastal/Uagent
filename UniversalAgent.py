@@ -4,6 +4,7 @@ import json
 import uuid
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from sys import platform
 
 class UniversalAgent:
     def __init__(self, mcp_session: ClientSession, model_name="ollama/llama3.2"):
@@ -89,12 +90,20 @@ class UniversalAgent:
 
 
 async def main():
+    
     # 1. Point the Agent to your new custom Python server
-    server_params = StdioServerParameters(
+    if platform == "linux" or platform == "darwin":  # macOS or Linux
         # Use your virtual environment's Python to ensure it has the 'mcp' library
-        command="/home/john/Documents/repos/venv/uagent_venv/bin/python",
+        command="/home/john/Documents/repos/venv/uagent_venv/bin/python"
         # The script we just created
         args=["/home/john/Documents/repos/Uagent/my_server.py"]
+    else: # Windows
+        command="C:\\Users\\castanedaj\\repos\\envs\\venv_uagent\\Scripts\\python"
+        args=["C:\\Users\\castanedaj\\repos\\Uagent\\my_server.py"]
+
+    server_params = StdioServerParameters(
+        command=command,
+        args=args
     )
 
     print("Starting Custom MCP Server...")
@@ -106,7 +115,7 @@ async def main():
             await agent.load_mcp_tools()
             
             # 6. Ask the agent to explore your documents!
-            prompt = "Can you check what files are in my /home/john/Documents folder? If you see any interesting text files, read one of them to me."
+            prompt = "Can you check what files are in my C:\\Users\\castanedaj\\repos\\Uagent folder? If you see any interesting text files, read one of them to me."
             print(f"User: {prompt}\n")
             
             result = await agent.think_and_act(prompt)

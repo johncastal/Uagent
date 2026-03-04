@@ -6,8 +6,12 @@ mcp = FastMCP("JohnsLocalServer")
 
 # 2. Define a tool to list files in a directory
 @mcp.tool()
-def list_documents(directory_path: str = "/home/john/Documents") -> str:
+def list_documents() -> str:
     """Lists all files and folders inside a specific local directory."""
+    
+    # Get the current working directory
+    directory_path = os.getcwd()
+
     try:
         files = os.listdir(directory_path)
         if not files:
